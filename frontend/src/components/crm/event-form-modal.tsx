@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
+import { RichTextareaField } from "@/components/crm/rich-textarea-field";
 import { saveEvent, sendTestPurchaseEmail } from "@/app/crm/actions";
 import { resolveEventCategoryForForm } from "@/lib/event-categories";
 import { isUnlimitedCapacity, UNLIMITED_EVENT_CAPACITY } from "@/lib/event-capacity";
@@ -376,15 +377,14 @@ export function EventFormModal({ triggerLabel, triggerClassName, initialData }: 
                 Без ограничения мест (на сайте счётчик мест не показывается)
               </label>
 
-              <Field label="Описание для сайта">
-                <textarea
-                  value={formData.description ?? ""}
-                  onChange={(e) => updateField("description", e.target.value)}
-                  rows={5}
-                  placeholder="Каждая новая строка будет отображаться отдельно на сайте"
-                  style={{ ...fieldStyle, resize: "vertical", whiteSpace: "pre-wrap" }}
-                />
-              </Field>
+              <RichTextareaField
+                label="Описание для сайта"
+                value={formData.description ?? ""}
+                onChange={(value) => updateField("description", value)}
+                rows={5}
+                placeholder="Каждая новая строка будет отображаться отдельно на сайте"
+                hint="На сайте: **жирный**, *курсив*, новые строки — отдельные абзацы."
+              />
 
               <PurchaseMessageField
                 value={formData.purchaseEmailMessage ?? ""}
@@ -507,62 +507,21 @@ function PurchaseMessageField({
   eventTitle: string;
   onChange: (value: string) => void;
 }) {
-  const fieldRef = useRef<HTMLTextAreaElement>(null);
   const [testEmail, setTestEmail] = useState("");
   const [isSendingTest, setIsSendingTest] = useState(false);
   const [testNote, setTestNote] = useState<{ text: string; isError: boolean } | null>(null);
 
-  const insert = (before: string, after = "") => {
-    const field = fieldRef.current;
-    if (!field) {
-      onChange(`${value}${before}${after}`);
-      return;
-    }
-
-    const start = field.selectionStart ?? value.length;
-    const end = field.selectionEnd ?? value.length;
-    const selected = value.slice(start, end);
-    const next = `${value.slice(0, start)}${before}${selected}${after}${value.slice(end)}`;
-    const cursor = start + before.length + selected.length + (selected ? after.length : 0);
-    onChange(next);
-    requestAnimationFrame(() => {
-      field.focus();
-      field.setSelectionRange(selected ? cursor : start + before.length, selected ? cursor : start + before.length);
-    });
-  };
-
   return (
-    <Field label="Письмо после покупки">
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "8px" }}>
-        <button type="button" className="ghost-button" style={{ minHeight: "32px", padding: "0 10px" }} onClick={() => insert("**", "**")}>
-          Жирный
-        </button>
-        <button type="button" className="ghost-button" style={{ minHeight: "32px", padding: "0 10px" }} onClick={() => insert("*", "*")}>
-          Курсив
-        </button>
-        {PURCHASE_EMOJIS.map((emoji) => (
-          <button
-            key={emoji}
-            type="button"
-            className="ghost-button"
-            style={{ minHeight: "32px", padding: "0 8px" }}
-            onClick={() => insert(emoji)}
-          >
-            {emoji}
-          </button>
-        ))}
-      </div>
-      <textarea
-        ref={fieldRef}
+    <div>
+      <RichTextareaField
+        label="Письмо после покупки"
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={onChange}
         rows={6}
         placeholder={"Привет!\n\nЖдём тебя **в субботу** 🎉\nАдрес пришлём ближе к встрече."}
-        style={{ ...fieldStyle, resize: "vertical", whiteSpace: "pre-wrap", fontSize: "15px", lineHeight: 1.45 }}
+        hint="Уходит на почту клиента после оплаты. Если поле пустое, письмо не отправляется. **жирный**, *курсив*, смайлики и новые строки сохраняются."
+        emojis={PURCHASE_EMOJIS}
       />
-      <span style={{ display: "block", marginTop: "4px", fontSize: "12px", color: "var(--muted)" }}>
-        Уходит на почту клиента после оплаты. Если поле пустое, письмо не отправляется. **жирный**, *курсив*, смайлики и новые строки сохраняются.
-      </span>
       <div style={{ display: "flex", gap: "8px", marginTop: "10px", alignItems: "center" }}>
         <input
           type="email"
@@ -602,7 +561,7 @@ function PurchaseMessageField({
           {testNote.text}
         </span>
       ) : null}
-    </Field>
+    </div>
   );
 }
 

@@ -3645,6 +3645,119 @@ th {
   margin-top: 10px;
 }
 
+.gaaz-nearest-section {
+  padding-top: 8px;
+  padding-bottom: 48px;
+  padding-left: 0;
+  padding-right: 0;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(252, 230, 243, 0.45), transparent 42%),
+  #f5f1ea;
+}
+
+.gaaz-nearest-layout {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  width: 100%;
+  margin: 0 auto 16px;
+  padding: 0 clamp(12px, 3vw, 24px);
+}
+
+.gaaz-events-marquee {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  padding: 4px 0 12px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.gaaz-events-marquee::-webkit-scrollbar {
+  display: none;
+}
+
+.gaaz-events-track {
+  display: flex;
+  width: max-content;
+  gap: 12px;
+  padding-inline: clamp(16px, 4vw, 28px);
+}
+
+.gaaz-nearest-card {
+  flex: 0 0 auto;
+  width: min(320px, 78vw);
+  display: grid;
+  gap: 14px;
+  padding: 22px 20px 20px;
+  text-align: center;
+  justify-items: center;
+}
+
+.gaaz-nearest-card-head {
+  display: grid;
+  gap: 8px;
+}
+
+.gaaz-nearest-card-head h3 {
+  margin: 0;
+  font-family: var(--font-display), Impact, sans-serif;
+  font-size: clamp(24px, 3.4vw, 34px);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.gaaz-nearest-datetime {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0;
+  align-items: baseline;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.gaaz-nearest-datetime strong {
+  font-weight: 700;
+}
+
+.gaaz-nearest-datetime span {
+  opacity: 0.88;
+}
+
+.gaaz-nearest-price {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fce6f3;
+}
+
+.gaaz-nearest-cta {
+  width: fit-content;
+  justify-self: center;
+}
+
+.gaaz-nearest-empty {
+  width: min(100%, 440px);
+  justify-self: center;
+  display: grid;
+  gap: 14px;
+  padding: 24px 20px;
+  border-radius: 18px;
+  border: 1px dashed rgba(112, 17, 34, 0.28);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.gaaz-nearest-empty p {
+  margin: 0;
+  line-height: 1.5;
+  color: rgba(34, 18, 22, 0.72);
+}
+
 .feature-card,
 .format-card,
 .visit-panel {

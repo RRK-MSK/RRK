@@ -16,6 +16,7 @@ import { defaultGalleryPhotos } from "@/lib/gallery-photos";
 import { defaultHeroCarouselSlides, type HeroCarouselSlide } from "@/lib/hero-carousel-slides";
 import { getSiteMediaItems } from "@/lib/site-media";
 import { normalizeEventBookingMode, type EventBookingMode } from "@/lib/event-booking-mode";
+import { isSiteEventSoldOut } from "@/lib/site-event-availability";
 import {
   normalizeEventCardAnimation,
   normalizeEventCardColor,
@@ -273,7 +274,7 @@ export async function getSiteGalleryPhotos() {
 
 export function getNearestSiteEvent(events: SitePosterEvent[]) {
   return events
-    .filter((event) => event.id && event.status !== "Отменено")
+    .filter((event) => event.id && event.status !== "Отменено" && !isSiteEventSoldOut(event))
     .sort((left, right) => {
       const leftTime = left.startsAt ? new Date(left.startsAt).getTime() : Number.MAX_SAFE_INTEGER;
       const rightTime = right.startsAt ? new Date(right.startsAt).getTime() : Number.MAX_SAFE_INTEGER;

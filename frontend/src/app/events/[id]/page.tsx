@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { EventRegistrationForm } from "@/components/site/event-registration-form";
+import { FormattedText } from "@/components/site/formatted-text";
 import { getEventCtaLabel, getEventSignupTelegramUrl, isSignupOnlyEvent } from "@/lib/event-booking-mode";
 import { getSiteEventById } from "@/lib/site-store";
 
@@ -57,8 +58,10 @@ export default async function EventPage({ params, searchParams }: EventPageProps
             </div>
             <p className="event-page-price">{event.displayPrice ?? event.price}</p>
 
-            {event.description ? <p className="event-page-description">{event.description}</p> : null}
-            {event.focus ? <p className="event-page-focus">{event.focus}</p> : null}
+            {event.description ? (
+              <FormattedText text={event.description} className="event-page-description" />
+            ) : null}
+            {event.focus ? <FormattedText text={event.focus} className="event-page-focus" /> : null}
             {event.host ? <p className="event-page-host">Ведущий: {event.host}</p> : null}
 
             {event.bookingOptions?.length ? (

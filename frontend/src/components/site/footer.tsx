@@ -24,8 +24,8 @@ export function SiteFooter() {
           </div>
           <div>
             <span>Контакты</span>
-            <div style={{ marginTop: '12px' }}>
-              <a href="https://t.me/rrcnns" target="_blank" rel="noreferrer" style={{ display: 'block', marginBottom: '4px' }}>
+            <div style={{ marginTop: "12px" }}>
+              <a href="https://t.me/rrcnns" target="_blank" rel="noreferrer" style={{ display: "block", marginBottom: "4px" }}>
                 Telegram
               </a>
               <a
@@ -38,16 +38,16 @@ export function SiteFooter() {
             </div>
           </div>
         </div>
-        <div aria-hidden="true" style={{ gridColumn: '1 / -1', width: '100%', display: 'flex', justifyContent: 'center', overflow: 'hidden' }}>
+        <div aria-hidden="true" style={{ gridColumn: "1 / -1", width: "100%", display: "flex", justifyContent: "center", overflow: "hidden" }}>
           <img
             src="/IMG_2377.PNG"
             alt="РРК"
             style={{
-              width: '100%',
-              maxWidth: '800px',
-              height: 'auto',
-              display: 'block',
-              mixBlendMode: 'lighten',
+              width: "100%",
+              maxWidth: "800px",
+              height: "auto",
+              display: "block",
+              mixBlendMode: "lighten",
             }}
           />
         </div>

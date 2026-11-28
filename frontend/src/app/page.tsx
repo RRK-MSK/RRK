@@ -3,6 +3,7 @@ import { GalleryScroller } from "@/components/site/gallery-scroller";
 import { PosterCalendar } from "@/components/site/poster-calendar";
 import { FoundersCarousel } from "@/components/site/founders-carousel";
 import { RevealOnView } from "@/components/site/reveal-on-view";
+import { GaazNearestBlock } from "@/components/site/gaaz-nearest-block";
 import { VideoHero } from "@/components/site/video-hero";
 import { getNearestSiteEvent, getSiteGalleryPhotos, getSiteHeroSlides, getSitePosterEvents } from "@/lib/site-store";
 
@@ -204,6 +205,8 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+
+      <GaazNearestBlock events={activeLiveEvents} />
 
       <SiteFooter />
     </main>

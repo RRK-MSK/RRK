@@ -11,6 +11,7 @@ import {
 
 import { getEventCtaLabel } from "@/lib/event-booking-mode";
 import { getPosterEventStyleClass, isBeerCardAnimation } from "@/lib/event-card-style";
+import { FormattedText } from "@/components/site/formatted-text";
 import { PosterBeerFill } from "@/components/site/poster-beer-fill";
 
 import type { PosterEvent } from "./poster-calendar";
@@ -85,10 +86,10 @@ export function VideoHero({ nearestEvent, slides: slidesProp }: VideoHeroProps) 
                       ) : null}
                     </div>
                     {nearestEvent.description ? (
-                      <p className="rrk-hero-event-text">{nearestEvent.description}</p>
+                      <FormattedText text={nearestEvent.description} className="rrk-hero-event-text" />
                     ) : null}
                     {nearestEvent.focus ? (
-                      <p className="rrk-hero-event-text">{nearestEvent.focus}</p>
+                      <FormattedText text={nearestEvent.focus} className="rrk-hero-event-text" />
                     ) : null}
                     <div className="rrk-hero-event-meta">
                       <p className="rrk-hero-event-price">

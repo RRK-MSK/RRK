@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getEventCtaLabel, type EventBookingMode } from "@/lib/event-booking-mode";
 import { getPosterEventStyleClass, isBeerCardAnimation, type EventCardAnimation, type EventCardColor } from "@/lib/event-card-style";
 import { resolveAdjacentPosterTone } from "@/lib/event-categories";
+import { FormattedText } from "@/components/site/formatted-text";
 import { PosterBeerFill } from "@/components/site/poster-beer-fill";
 
 export type PosterEvent = {
@@ -192,8 +193,10 @@ export function PosterCalendar({ events }: PosterCalendarProps) {
               </p>
             ) : null}
           </div>
-          {event.description ? <p className="poster-event-description">{event.description}</p> : null}
-          {event.focus ? <p className="poster-event-focus">{event.focus}</p> : null}
+          {event.description ? (
+            <FormattedText text={event.description} className="poster-event-description" />
+          ) : null}
+          {event.focus ? <FormattedText text={event.focus} className="poster-event-focus" /> : null}
           {event.bookingClosedMessage ? (
             <div className="poster-event-spots">
               <strong>{event.bookingClosedMessage}</strong>
