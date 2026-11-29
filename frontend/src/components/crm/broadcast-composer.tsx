@@ -129,6 +129,9 @@ export function BroadcastComposer({ reachable, botConfigured }: BroadcastCompose
       const data = new FormData();
       data.set("photo", photo.file);
       const uploaded = await uploadBroadcastPhoto(data);
+      if ("error" in uploaded) {
+        throw new Error(uploaded.error);
+      }
       uploadedPhotos.current.set(photo.file, uploaded.url);
       photoUrls.push(uploaded.url);
     }
@@ -149,7 +152,11 @@ export function BroadcastComposer({ reachable, botConfigured }: BroadcastCompose
     try {
       const ready = await payloadWithPhoto(payload);
       setNote("");
-      await previewTelegramBroadcast(ready, previewUsername);
+      const preview = await previewTelegramBroadcast(ready, previewUsername);
+      if ("error" in preview) {
+        setNote(preview.error);
+        return;
+      }
       const recipient = previewUsername.trim() || "админу";
       setNote(`Предпросмотр ушёл в личку ${recipient.startsWith("@") || recipient === "админу" ? recipient : `@${recipient}`}.`);
       window.localStorage.setItem(PREVIEW_USERNAME_KEY, previewUsername.trim());
@@ -183,6 +190,11 @@ export function BroadcastComposer({ reachable, botConfigured }: BroadcastCompose
       const ready = await payloadWithPhoto(payload);
       setNote("Собираем список получателей…");
       const created = await createTelegramBroadcast(ready);
+      if ("error" in created) {
+        setNote(created.error);
+        router.refresh();
+        return;
+      }
       await deliverBroadcast(created.id, setNote);
       setPayload(emptyPayload);
       clearPhotos();

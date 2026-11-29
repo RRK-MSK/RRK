@@ -8,6 +8,9 @@ export async function deliverBroadcast(id: string, onProgress: (text: string) =>
   while (guard < 500) {
     guard += 1;
     const result = await deliverTelegramBroadcastBatch(id);
+    if ("error" in result) {
+      throw new Error(result.error);
+    }
     const undelivered = result.failed + result.blocked;
     onProgress(
       result.remaining > 0
