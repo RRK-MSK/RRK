@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { AppFrame } from "@/components/crm/app-frame";
 import { ScrollReset } from "@/components/site/scroll-reset";
 import { BottomNav } from "@/components/site/bottom-nav";
+import { TelegramSubscriberSync } from "@/components/site/telegram-subscriber-sync";
 
 import "./globals.css";
 
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         suppressHydrationWarning
       >
         <ScrollReset />
+        <TelegramSubscriberSync />
         <AppFrame>{children}</AppFrame>
         <BottomNav />
       </body>

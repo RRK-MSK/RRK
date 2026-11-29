@@ -208,6 +208,7 @@ function getTone(value: string) {
 
   if (
     normalized.includes("оплач") ||
+    normalized.includes("отправлена") ||
     normalized.includes("нов") ||
     normalized.includes("откры") ||
     normalized.includes("актив") ||

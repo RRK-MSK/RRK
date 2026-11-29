@@ -1,3 +1,5 @@
+import { TELEGRAM_ADMIN_CHAT_ID } from "@/lib/telegram-bot";
+
 export async function sendTelegramNotification(data: {
   eventName: string;
   spotsLeft: number;
@@ -11,7 +13,7 @@ export async function sendTelegramNotification(data: {
   promoCodeUsed?: boolean;
 }) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = "-1003991978010";
+  const chatId = TELEGRAM_ADMIN_CHAT_ID;
 
   if (!token) {
     console.error("TELEGRAM_BOT_TOKEN is not set. Cannot send notification.");

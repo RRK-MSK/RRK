@@ -2,7 +2,7 @@
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env.local') });
 
-const token = process.env.TELEGRAM_BOT;
+const token = process.env.TELEGRAM_BOT || process.env.TELEGRAM_BOT_TOKEN;
 const webhookUrl = 'https://rrclub.site/api/telegram/webhook';
 
 if (!token) {
@@ -19,6 +19,9 @@ async function setWebhook() {
       },
       body: JSON.stringify({
         url: webhookUrl,
+        ...(process.env.TELEGRAM_WEBHOOK_SECRET
+          ? { secret_token: process.env.TELEGRAM_WEBHOOK_SECRET }
+          : {}),
       }),
     });
 

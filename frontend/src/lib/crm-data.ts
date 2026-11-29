@@ -44,6 +44,7 @@ export const crmNavItems: NavItem[] = [
   { label: "Участники", href: "/crm/participants" },
   { label: "Календарь", href: "/crm/calendar" },
   { label: "Промокоды", href: "/crm/promos" },
+  { label: "Рассылка", href: "/crm/broadcast" },
   { label: "Записи", href: "/crm/records" },
   { label: "Оплаты", href: "/crm/payments" },
   { label: "Расходы", href: "/crm/expenses" },
