@@ -36,8 +36,14 @@ export function PaymentsTable({
       result = result.filter(r => r.amount?.toString().includes("0 ₽") || r.amount?.toString().toLowerCase().includes("бесплат") || !r.amount);
     } else if (activeFilter === "Перевод") {
       result = result.filter(r => r.method?.toString().toLowerCase().includes("перевод") || r.method?.toString().toLowerCase().includes("налич"));
-    } else if (activeFilter === "Т-Банк") {
-      result = result.filter(r => r.method?.toString().toLowerCase().includes("т-банк") || r.method?.toString().toLowerCase().includes("t-bank") || r.method?.toString().toLowerCase().includes("tbank"));
+    } else if (activeFilter === "Банк Точка") {
+      result = result.filter((r) => {
+        const method = r.method?.toString().toLowerCase() ?? "";
+        return method.includes("банк точка")
+          || method.includes("т-банк")
+          || method.includes("t-bank")
+          || method.includes("tbank");
+      });
     } else if (activeFilter === "Mini App") {
       result = result.filter(r => r.source?.toString().toLowerCase().includes("mini app") || r.source?.toString().toLowerCase().includes("telegram"));
     } else if (activeFilter === "Сайт") {
@@ -123,7 +129,7 @@ export function PaymentsTable({
       }
     >
         <FilterRow
-          filters={["Все", "Оплачено", "Ждут", "4400 ₽", "Бесплатные", "Промокоды", "Т-Банк", "Сайт"]}
+          filters={["Все", "Оплачено", "Ждут", "4400 ₽", "Бесплатные", "Промокоды", "Банк Точка", "Сайт"]}
           searchPlaceholder="Поиск по участнику, назначению, сумме или статусу"
         activeFilter={activeFilter}
         onFilterChange={setActiveFilter}

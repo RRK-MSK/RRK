@@ -192,7 +192,7 @@ export function PaymentFormModal({
                     style={fieldStyle}
                   >
                     <option value="Наличные / Перевод">Наличные / Перевод</option>
-                    <option value="Т-Банк">Т-Банк</option>
+                    <option value="Банк Точка">Банк Точка</option>
                     <option value="СБП">СБП</option>
                     <option value="Бесплатно">Бесплатно</option>
                   </select>

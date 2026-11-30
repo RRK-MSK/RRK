@@ -303,7 +303,7 @@ async function ensureParticipant(
   source: string,
   usedParticipantIds: string[] = [],
 ) {
-  const actualSource = source === "Telegram Mini App" ? "Telegram Mini App" : "Сайт (Оплата Т-Банк)";
+  const actualSource = source === "Telegram Mini App" ? "Telegram Mini App" : "Сайт (оплата, Банк Точка)";
   const fullName = `${participant.firstName} ${participant.lastName}`.trim();
   const existingId = await findExistingParticipantId(
     supabase,
@@ -362,7 +362,7 @@ async function ensureEnrollment(
   ticketNote: string | null,
   source: string,
 ) {
-  const actualSource = source === "Telegram Mini App" ? "Telegram Mini App" : "Сайт (Оплата Т-Банк)";
+  const actualSource = source === "Telegram Mini App" ? "Telegram Mini App" : "Сайт (оплата, Банк Точка)";
   const { data: enrollment, error } = await supabase
     .from("enrollments")
     .insert({
@@ -753,7 +753,7 @@ export async function createBookingRequest(data: Record<string, unknown>, reques
 
   if (!tbankResponse.Success || !tbankResponse.PaymentURL) {
     console.error("T-Bank init error:", tbankResponse);
-    return NextResponseLike(false, "Не удалось открыть оплату через Т-Банк. Попробуйте еще раз чуть позже.", 502);
+    return NextResponseLike(false, "Не удалось открыть оплату через Банк Точка. Попробуйте еще раз чуть позже.", 502);
   }
 
   if (participantId && dbEventId) {
@@ -772,7 +772,7 @@ export async function createBookingRequest(data: Record<string, unknown>, reques
       event_id: dbEventId,
       enrollment_id: enrollmentId,
       amount_rub: priceRub,
-      method: "Т-Банк",
+      method: "Банк Точка",
       status: "Ждет",
       external_payment_id: String(tbankResponse.PaymentId),
       note: paymentNote,

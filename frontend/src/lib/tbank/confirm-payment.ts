@@ -86,7 +86,7 @@ async function ensureParticipantId(data: PaymentMetadata | null | undefined) {
   const phone = getMetaValue(data, "Phone");
   const telegram = getMetaValue(data, "Telegram");
   const email = getMetaValue(data, "Email");
-  const source = getMetaValue(data, "Source") ?? "Сайт (Оплата Т-Банк)";
+  const source = getMetaValue(data, "Source") ?? "Сайт (оплата, Банк Точка)";
   const fullName = getMetaValue(data, "FullName") ?? "Участник РРК";
 
   const orConditions: string[] = [];
@@ -167,7 +167,7 @@ async function ensureEnrollmentId(
     return existingEnrollment.id;
   }
 
-  const source = getMetaValue(data, "Source") ?? "Сайт (Оплата Т-Банк)";
+  const source = getMetaValue(data, "Source") ?? "Сайт (оплата, Банк Точка)";
   const ticketNote = getMetaValue(data, "TicketNote");
 
   const { data: createdEnrollment, error } = await supabase
@@ -247,7 +247,7 @@ export async function confirmTBankPayment({
         event_id: eventId,
         enrollment_id: enrollmentId,
         amount_rub: amountRub,
-        method: "Т-Банк",
+        method: "Банк Точка",
         status: "Ждет",
         external_payment_id: externalPaymentId,
         note: paymentNote || null,
