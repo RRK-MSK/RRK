@@ -13,7 +13,7 @@ import { resolveCoffeeJamPrice, type EventPriceTier } from "@/lib/event-pricing"
 import { getTariffNotesForCapacityCheck } from "@/lib/event-tariffs";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { sendTelegramNotification } from "@/lib/telegram";
-import { tbank } from "@/lib/tbank/client";
+import { createTochkaPayment } from "@/lib/tochka/client";
 
 type BookingParticipantInput = {
   firstName: string;
@@ -504,7 +504,6 @@ export async function createBookingRequest(data: Record<string, unknown>, reques
   const participantId = preparedParticipants[0]?.participantId ?? null;
   const enrollmentId = preparedParticipants[0]?.enrollmentId ?? null;
   const enrollmentIds = preparedParticipants.map((participant) => participant.enrollmentId);
-  const participantIds = preparedParticipants.map((participant) => participant.participantId);
 
   if (dbEventId && participantId && resolvedEventTitle) {
     const { data: eventForDate } = await supabase
@@ -694,7 +693,7 @@ export async function createBookingRequest(data: Record<string, unknown>, reques
   });
   const receiptSumKopecks = receiptItems.reduce((sum, item) => sum + item.Amount, 0);
 
-  console.log("[tbank-receipt] Fiscal receipt configured", {
+  console.log("[payment-amount] Checked payable amount. Fiscal receipt is not sent until a Tochka cashbox is connected", {
     email: payer.email,
     phone: payer.phone,
     items: receiptItems.length,
@@ -706,53 +705,26 @@ export async function createBookingRequest(data: Record<string, unknown>, reques
   });
 
   if (receiptSumKopecks !== amountKopecks) {
-    console.error("T-Bank receipt sum mismatch, refusing Init", {
+    console.error("Payment amount mismatch, refusing checkout", {
       amountKopecks,
       receiptSumKopecks,
       discountAmountRub,
       orderId,
     });
-    return NextResponseLike(false, "Не удалось открыть оплату: не совпала сумма чека. Попробуйте еще раз.", 502);
+    return NextResponseLike(false, "Не удалось открыть оплату: не совпала сумма. Попробуйте еще раз.", 502);
   }
 
-  const tbankResponse = await tbank.initPayment({
-    OrderId: orderId,
-    Amount: receiptSumKopecks,
-    Description: `Участие в РРК: ${resolvedEventTitle || "Событие"} (${preparedParticipants.length} бил.)`,
-    SuccessURL: `${baseUrl}/success?event_id=${dbEventId || ""}&event_title=${encodeURIComponent(resolvedEventTitle || "")}&order_id=${encodeURIComponent(orderId)}`,
-    FailURL: `${baseUrl}/fail`,
-    NotificationURL: `${baseUrl}/api/payment/webhook`,
-    PayType: paymentMethod === "sbp" ? "O" : undefined,
-    DATA: {
-      Email: payer.email || "",
-      Phone: payer.phone || "",
-      Telegram: payer.telegram || "",
-      FullName: `${payer.firstName} ${payer.lastName}`.trim(),
-      Source: source,
-      ParticipantId: participantId || "",
-      ParticipantIds: participantIds.join(","),
-      EnrollmentId: enrollmentId || "",
-      EnrollmentIds: enrollmentIds.join(","),
-      EventId: dbEventId || "",
-      TicketNote: preparedParticipants.map((item) => item.ticketNote).filter(Boolean).join("; "),
-    },
-    Receipt: {
-      Email: payer.email || "",
-      Phone: payer.phone || "",
-      Taxation: "usn_income",
-      Items: receiptItems,
-      Payments: {
-        Electronic: receiptSumKopecks,
-        Cash: 0,
-        AdvancePayment: 0,
-        Credit: 0,
-        Provision: 0,
-      },
-    },
+  const tochkaPayment = await createTochkaPayment({
+    orderId,
+    amountKopecks: receiptSumKopecks,
+    purpose: `Участие в РРК: ${resolvedEventTitle || "Событие"} (${preparedParticipants.length} бил.)`,
+    redirectUrl: `${baseUrl}/success?event_id=${dbEventId || ""}&event_title=${encodeURIComponent(resolvedEventTitle || "")}&order_id=${encodeURIComponent(orderId)}`,
+    failRedirectUrl: `${baseUrl}/fail`,
+    paymentMode: paymentMethod === "sbp" ? "sbp" : "card",
   });
 
-  if (!tbankResponse.Success || !tbankResponse.PaymentURL) {
-    console.error("T-Bank init error:", tbankResponse);
+  if (!tochkaPayment.ok) {
+    console.error("Tochka init error:", tochkaPayment.message);
     return NextResponseLike(false, "Не удалось открыть оплату через Банк Точка. Попробуйте еще раз чуть позже.", 502);
   }
 
@@ -774,19 +746,19 @@ export async function createBookingRequest(data: Record<string, unknown>, reques
       amount_rub: priceRub,
       method: "Банк Точка",
       status: "Ждет",
-      external_payment_id: String(tbankResponse.PaymentId),
+      external_payment_id: tochkaPayment.operationId,
       note: paymentNote,
       promo_code_id: promoCodeId,
       discount_amount_rub: discountAmountRub,
     });
 
     if (paymentInsertError) {
-      console.error("Payment insert error after T-Bank init:", paymentInsertError);
+      console.error("Payment insert error after Tochka init:", paymentInsertError);
       return NextResponseLike(false, "Не удалось сохранить оплату в системе. Попробуйте еще раз.", 500);
     }
   }
 
-  return NextResponseLike(true, undefined, 200, { paymentUrl: tbankResponse.PaymentURL });
+  return NextResponseLike(true, undefined, 200, { paymentUrl: tochkaPayment.paymentLink });
 }
 
 function NextResponseLike(

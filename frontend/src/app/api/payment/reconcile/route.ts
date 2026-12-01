@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
 
+import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { confirmTBankPayment } from "@/lib/tbank/confirm-payment";
 import { tbank } from "@/lib/tbank/client";
-import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import { getTochkaPayment, isTochkaPaidStatus } from "@/lib/tochka/client";
+
+function isLegacyTbankPayment(externalPaymentId: string) {
+  return /^\d+$/.test(externalPaymentId) && Boolean(process.env.TBANK_TERMINAL_KEY && process.env.TBANK_PASSWORD);
+}
 
 export async function POST(request: Request) {
   try {
@@ -39,32 +44,49 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, confirmed: true, source: "db" });
     }
 
-    const state = await tbank.getPaymentState({ PaymentId: payment.external_payment_id });
+    if (isLegacyTbankPayment(payment.external_payment_id)) {
+      const state = await tbank.getPaymentState({ PaymentId: payment.external_payment_id });
+      if (!state.Success) {
+        return NextResponse.json({
+          success: false,
+          confirmed: false,
+          error: state.Message || state.Details || "bank_state_failed",
+        }, { status: 502 });
+      }
 
-    if (!state.Success) {
+      if (state.Status === "CONFIRMED") {
+        await confirmTBankPayment({
+          paymentId: payment.external_payment_id,
+          orderId,
+          amountKopecks: state.Amount ?? null,
+          data: state.Data ?? null,
+          reason: "Оплата подтверждена после возврата с платежной формы",
+        });
+        return NextResponse.json({ success: true, confirmed: true, source: "bank" });
+      }
+
       return NextResponse.json({
-        success: false,
+        success: true,
         confirmed: false,
-        error: state.Message || state.Details || "bank_state_failed",
-      }, { status: 502 });
+        status: state.Status ?? "UNKNOWN",
+      });
     }
 
-    if (state.Status === "CONFIRMED") {
+    const state = await getTochkaPayment(payment.external_payment_id);
+    if (isTochkaPaidStatus(state.status)) {
       await confirmTBankPayment({
         paymentId: payment.external_payment_id,
-        orderId,
-        amountKopecks: state.Amount ?? null,
-        data: state.Data ?? null,
-        reason: "Оплата подтверждена после возврата с платежной формы",
+        orderId: state.orderId || orderId,
+        amountKopecks: state.amountKopecks,
+        reason: "Оплата Точки подтверждена после возврата с платежной формы",
       });
-
       return NextResponse.json({ success: true, confirmed: true, source: "bank" });
     }
 
     return NextResponse.json({
       success: true,
       confirmed: false,
-      status: state.Status ?? "UNKNOWN",
+      status: state.status ?? "UNKNOWN",
     });
   } catch (error) {
     console.error("Payment reconcile error:", error);
